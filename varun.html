@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Varun Store | Online Shopping</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fa;color:#222}
+header{background:linear-gradient(120deg,#101b55,#0879c9);color:white;padding:22px 5%;text-align:center}
+header h1{margin:5px;font-size:34px}
+header p{margin:8px}
+nav{background:#ffb900;padding:13px;text-align:center;position:sticky;top:0;z-index:5}
+nav button{border:0;background:transparent;font-weight:bold;margin:4px;cursor:pointer;font-size:15px}
+.hero{padding:38px 15px;text-align:center;background:linear-gradient(120deg,#e0f2ff,#fff1cc)}
+.hero h2{font-size:30px;color:#10245e}
+.hero p{font-size:17px}
+.btn{background:#ff9800;color:white;border:0;border-radius:7px;padding:11px 18px;cursor:pointer;font-weight:bold}
+.section{padding:25px 5%}
+.section h2{text-align:center;color:#12346d}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:white;border-radius:13px;overflow:hidden;box-shadow:0 3px 12px #0002;padding-bottom:16px;text-align:center}
+.card img{width:100%;height:175px;object-fit:cover;background:#eee}
+.card h3{margin:12px 5px}
+.card p{color:#555;padding:0 12px;font-size:14px;min-height:38px}
+.price{color:#07833b;font-size:22px;font-weight:bold}
+.card button{margin-top:9px}
+.cart{background:white;border-radius:12px;padding:18px;margin:20px 5%;box-shadow:0 3px 12px #0002}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #ddd;padding:12px 0;flex-wrap:wrap}
+.cart-item button{padding:5px 10px;cursor:pointer}
+footer{background:#101b55;color:white;text-align:center;padding:25px}
+input,textarea{padding:10px;border:1px solid #bbb;border-radius:6px;margin:5px;max-width:100%}
+.admin{background:#fff;padding:18px;margin:20px 5%;border-radius:12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🛍️ VARUN STORE</h1>
+<p id="tagline">आपकी अपनी दुकान – अच्छी क्वालिटी, सही दाम</p>
+<p>📍 पता: शिव मंदिर के पास</p>
+<p>📞 मोबाइल: 8210478834</p>
+</header>
+
+<nav>
+<button onclick="showHome()">🏠 Home</button>
+<button onclick="showCart()">🛒 Cart (<span id="count">0</span>)</button>
+<button onclick="toggleLanguage()">🌐 हिंदी / English</button>
+<button onclick="toggleAdmin()">⚙️ Manage Store</button>
+</nav>
+
+<div class="hero">
+<h2 id="heroTitle">VARUN STORE में आपका स्वागत है!</h2>
+<p id="heroText">आटा, तेल, बेसन और चना सत्तू अब ऑनलाइन ऑर्डर करें।</p>
+<button class="btn" onclick="document.getElementById('products').scrollIntoView()">Shop Now</button>
+</div>
+
+<section class="section" id="products">
+<h2 id="productTitle">हमारे प्रोडक्ट / Our Products</h2>
+<div class="products" id="productList"></div>
+</section>
+
+<section class="cart hidden" id="cartSection">
+<h2 id="cartTitle">🛒 आपका शॉपिंग कार्ट</h2>
+<div id="cartItems"></div>
+<h3 id="total">कुल: ₹0</h3>
+<h3>Customer Details / ग्राहक जानकारी</h3>
+<input id="customerName" placeholder="आपका नाम / Your Name">
+<input id="customerPhone" placeholder="मोबाइल नंबर / Phone Number">
+<textarea id="customerAddress" placeholder="पूरा पता / Full Address"></textarea><br>
+<button class="btn" onclick="checkout()">WhatsApp पर ऑर्डर करें</button>
+<button class="btn" style="background:#555" onclick="showHome()">Continue Shopping</button>
+</section>
+
+<section class="admin hidden" id="adminPanel">
+<h2>⚙️ Manage Your Store / दुकान मैनेज करें</h2>
+<p>यहाँ से प्रोडक्ट का रेट, नाम और फोटो लिंक बदल सकते हैं। बदलाव इसी ब्राउज़र में सेव होंगे।</p>
+<div id="adminItems"></div>
+<button class="btn" onclick="saveProducts()">Save Changes</button>
+</section>
+
+<footer>
+<h2>VARUN STORE</h2>
+<p>Quality Products | Best Service</p>
+<p>📍 शिव मंदिर के पास</p>
+<p>📞 8210478834</p>
+<p>© 2026 Varun Store. All Rights Reserved.</p>
+</footer>
+
+<script>
+const defaultProducts=[
+{id:1,name:"गेहूँ का आटा",english:"Wheat Flour (Atta)",price:40,unit:"किलो / kg",description:"ताजा गेहूँ का आटा। रोजाना के खाने के लिए।",image:"https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=600"},
+{id:2,name:"खाने का तेल",english:"Cooking Oil",price:200,unit:"यूनिट / unit",description:"खाना बनाने के लिए उपयोगी तेल।",image:"https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600"},
+{id:3,name:"बेसन",english:"Besan (Gram Flour)",price:null,unit:"किलो / kg",description:"स्वादिष्ट पकौड़े और अन्य व्यंजन बनाने के लिए।",image:"https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=600"},
+{id:4,name:"चना सत्तू",english:"Chana Sattu",price:null,unit:"किलो / kg",description:"पौष्टिक चने से बना सत्तू।",image:"https://images.unsplash.com/photo-1547592180-85f173990554?w=600"}
+];
+
+let products=JSON.parse(localStorage.getItem("varunProducts"))||defaultProducts;
+let cart=JSON.parse(localStorage.getItem("varunCart"))||[];
+let english=false;
+
+function renderProducts(){
+document.getElementById("productList").innerHTML=products.map(p=>`
+<div class="card">
+<img src="${safe(p.image)}" alt="${safe(p.name)}" onerror="this.src='https://placehold.co/600x400?text=Varun+Store'">
+<h3>${safe(english?p.english:p.name)}</h3>
+<p>${safe(p.description)}</p>
+<div class="price">${p.price===null?"रेट पूछें / Ask Price":"₹"+p.price+" / "+safe(p.unit)}</div>
+<button class="btn" onclick="addToCart(${p.id})">${english?"Add to Cart":"कार्ट में डालें"}</button>
+</div>`).join("");
+}
+
+function safe(s){
+return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function addToCart(id){
+let p=products.find(x=>x.id===id);
+if(p.price===null||p.price<=0){
+alert("इस प्रोडक्ट का रेट दुकान के मैनेजमेंट में पहले डालें।");
+return;
+}
+let item=cart.find(x=>x.id===id);
+if(item)item.qty++;
+else cart.push({id:id,qty:1});
+saveCart();
+alert("प्रोडक्ट कार्ट में जुड़ गया!");
+}
+
+function saveCart(){
+localStorage.setItem("varunCart",JSON.stringify(cart));
+renderCart();
+}
+
+function renderCart(){
+document.getElementById("count").innerText=cart.reduce((a,b)=>a+b.qty,0);
+let html="";
+let total=0;
+cart.forEach(item=>{
+let p=products.find(x=>x.id===item.id);
+if(!p)return;
+total+=p.price*item.qty;
+html+=`<div class="cart-item">
+<span><b>${safe(english?p.english:p.name)}</b><br>₹${p.price} × ${item.qty}</span>
+<span>
+<button onclick="changeQty(${p.id},-1)">−</button>
+${item.qty}
+<button onclick="changeQty(${p.id},1)">+</button>
+<button onclick="removeItem(${p.id})">❌</button>
+</span>
+</div>`;
+});
+document.getElementById("cartItems").innerHTML=html||"<p>आपका कार्ट खाली है। / Your cart is empty.</p>";
+document.getElementById("total").innerText=(english?"Total: ₹":"कुल: ₹")+total;
+}
+
+function changeQty(id,n){
+let item=cart.find(x=>x.id===id);
+if(!item)return;
+item.qty+=n;
+if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+saveCart();
+}
+function removeItem(id){
+cart=cart.filter(x=>x.id!==id);
+saveCart();
+}
+
+function showCart(){
+document.getElementById("cartSection").classList.remove("hidden");
+document.getElementById("cartSection").scrollIntoView();
+}
+function showHome(){
+document.getElementById("cartSection").classList.add("hidden");
+document.getElementById("products").scrollIntoView();
+}
+
+function checkout(){
+if(!cart.length){alert("पहले कार्ट में सामान डालें।");return;}
+let name=document.getElementById("customerName").value.trim();
+let phone=document.getElementById("customerPhone").value.trim();
+let address=document.getElementById("customerAddress").value.trim();
+if(!name||!phone||!address){alert("कृपया नाम, मोबाइल और पता भरें।");return;}
+let total=0;
+let message="New Order - VARUN STORE%0A";
+message+="Name: "+encodeURIComponent(name)+"%0A";
+message+="Phone: "+encodeURIComponent(phone)+"%0A";
+message+="Address: "+encodeURIComponent(address)+"%0A%0A";
+message+="Products:%0A";
+cart.forEach(item=>{
+let p=products.find(x=>x.id===item.id);
+if(!p)return;
+total+=p.price*item.qty;
+message+=encodeURIComponent(p.name)+" x "+item.qty+" = Rs."+p.price*item.qty+"%0A";
+});
+message+="%0ATotal: Rs."+total;
+window.open("https://wa.me/918210478834?text="+message,"_blank");
+}
+
+function toggleLanguage(){
+english=!english;
+document.getElementById("heroTitle").innerText=english?"Welcome to VARUN STORE!":"VARUN STORE में आपका स्वागत है!";
+document.getElementById("heroText").innerText=english?"Order atta, oil, besan and chana sattu online.":"आटा, तेल, बेसन और चना सत्तू अब ऑनलाइन ऑर्डर करें।";
+document.getElementById("productTitle").innerText=english?"Our Products":"हमारे प्रोडक्ट / Our Products";
+document.getElementById("cartTitle").innerText=english?"🛒 Your Shopping Cart":"🛒 आपका शॉपिंग कार्ट";
+renderProducts();renderCart();
+}
+
+function toggleAdmin(){
+let panel=document.getElementById("adminPanel");
+panel.classList.toggle("hidden");
+if(!panel.classList.contains("hidden"))renderAdmin();
+}
+
+function renderAdmin(){
+document.getElementById("adminItems").innerHTML=products.map(p=>`
+<div style="border-bottom:1px solid #ddd;padding:10px">
+<b>${safe(p.name)}</b><br>
+नाम: <input id="name${p.id}" value="${safe(p.name)}">
+English Name: <input id="eng${p.id}" value="${safe(p.english)}"><br>
+कीमत (₹): <input type="number" min="0" id="price${p.id}" value="${p.price??""}" placeholder="रेट डालें">
+Unit: <input id="unit${p.id}" value="${safe(p.unit)}"><br>
+फोटो URL: <input style="width:90%" id="image${p.id}" value="${safe(p.image)}">
+विवरण: <input style="width:90%" id="desc${p.id}" value="${safe(p.description)}">
+</div>`).join("");
+}
+
+function saveProducts(){
+products.forEach(p=>{
+p.name=document.getElementById("name"+p.id).value;
+p.english=document.getElementById("eng"+p.id).value;
+let v=document.getElementById("price"+p.id).value;
+p.price=v===""?null:Number(v);
+p.unit=document.getElementById("unit"+p.id).value;
+p.image=document.getElementById("image"+p.id).value;
+p.description=document.getElementById("desc"+p.id).value;
+});
+localStorage.setItem("varunProducts",JSON.stringify(products));
+renderProducts();renderAdmin();alert("आपके बदलाव सेव हो गए!");
+}
+
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>
